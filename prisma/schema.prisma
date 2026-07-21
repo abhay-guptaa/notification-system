@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  phone     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  preferences      UserPreference?
+  notificationLogs NotificationLog[]
+}
+
+model UserPreference {
+  id     String  @id @default(uuid())
+  userId String  @unique
+  email  Boolean @default(true)
+  sms    Boolean @default(false)
+  push   Boolean @default(false)
+  inApp  Boolean @default(true)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model NotificationLog {
+  id        String   @id @default(uuid())
+  userId    String
+  channel   String
+  title     String
+  body      String
+  status    String
+  error     String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
