@@ -1,10 +1,10 @@
-import { PrismaClient } from '@prisma/client';
-import { UserService } from '../src/services/user.service';
+const { PrismaClient } = require('@prisma/client');
+const { UserService } = require('../src/services/user.service');
 
 const prisma = new PrismaClient();
 const userService = new UserService(prisma);
 
-const createdUserIds: string[] = [];
+const createdUserIds = [];
 
 afterAll(async () => {
   for (const id of createdUserIds) {

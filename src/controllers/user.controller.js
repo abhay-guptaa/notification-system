@@ -1,12 +1,12 @@
-import { Request, Response, NextFunction } from 'express';
-import { UserService } from '../services/user.service';
-import { validateCreateUser, validateUpdatePreferences } from '../validators/user.validator';
-import { AppError } from '../middleware/error.middleware';
+const { AppError } = require('../middleware/error.middleware');
+const { validateCreateUser, validateUpdatePreferences } = require('../validators/user.validator');
 
-export class UserController {
-  constructor(private userService: UserService) {}
+class UserController {
+  constructor(userService) {
+    this.userService = userService;
+  }
 
-  createUser = async (req: Request, res: Response, next: NextFunction) => {
+  createUser = async (req, res, next) => {
     try {
       const validation = validateCreateUser(req.body);
       if (!validation.valid) {
@@ -19,7 +19,7 @@ export class UserController {
     }
   };
 
-  getUser = async (req: Request<{ id: string }>, res: Response, next: NextFunction) => {
+  getUser = async (req, res, next) => {
     try {
       const user = await this.userService.getUserById(req.params.id);
       res.json({ success: true, data: user });
@@ -28,7 +28,7 @@ export class UserController {
     }
   };
 
-  getAllUsers = async (_req: Request, res: Response, next: NextFunction) => {
+  getAllUsers = async (_req, res, next) => {
     try {
       const users = await this.userService.getAllUsers();
       res.json({ success: true, data: users });
@@ -37,7 +37,7 @@ export class UserController {
     }
   };
 
-  updatePreferences = async (req: Request<{ id: string }>, res: Response, next: NextFunction) => {
+  updatePreferences = async (req, res, next) => {
     try {
       const validation = validateUpdatePreferences(req.body);
       if (!validation.valid) {
@@ -50,7 +50,7 @@ export class UserController {
     }
   };
 
-  getPreferences = async (req: Request<{ id: string }>, res: Response, next: NextFunction) => {
+  getPreferences = async (req, res, next) => {
     try {
       const preferences = await this.userService.getPreferences(req.params.id);
       res.json({ success: true, data: preferences });
@@ -59,3 +59,5 @@ export class UserController {
     }
   };
 }
+
+module.exports = { UserController };

@@ -1,7 +1,6 @@
-import { Router } from 'express';
-import { UserController } from '../controllers/user.controller';
+const { Router } = require('express');
 
-export function createUserRouter(controller: UserController): Router {
+function createUserRouter(controller) {
   const router = Router();
 
   router.post('/', controller.createUser);
@@ -12,3 +11,5 @@ export function createUserRouter(controller: UserController): Router {
 
   return router;
 }
+
+module.exports = { createUserRouter };

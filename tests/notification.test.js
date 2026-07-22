@@ -1,15 +1,15 @@
-import { PrismaClient } from '@prisma/client';
-import { NotificationService } from '../src/services/notification.service';
-import { EmailProvider } from '../src/providers/email.provider';
-import { SmsProvider } from '../src/providers/sms.provider';
-import { PushProvider } from '../src/providers/push.provider';
-import { InAppProvider } from '../src/providers/inapp.provider';
-import { Channel, DeliveryStatus } from '../src/types';
+const { PrismaClient } = require('@prisma/client');
+const { NotificationService } = require('../src/services/notification.service');
+const { EmailProvider } = require('../src/providers/email.provider');
+const { SmsProvider } = require('../src/providers/sms.provider');
+const { PushProvider } = require('../src/providers/push.provider');
+const { InAppProvider } = require('../src/providers/inapp.provider');
+const { Channel, DeliveryStatus } = require('../src/types');
 
 const prisma = new PrismaClient();
 
-let testUserId: string;
-let service: NotificationService;
+let testUserId;
+let service;
 
 beforeAll(async () => {
   const providers = [new EmailProvider(), new SmsProvider(), new PushProvider(), new InAppProvider()];

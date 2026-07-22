@@ -1,5 +1,5 @@
-export function validateCreateUser(body: any): { valid: boolean; errors: string[] } {
-  const errors: string[] = [];
+function validateCreateUser(body) {
+  const errors = [];
 
   if (!body.name || typeof body.name !== 'string') {
     errors.push('name is required and must be a string');
@@ -18,8 +18,8 @@ export function validateCreateUser(body: any): { valid: boolean; errors: string[
   return { valid: errors.length === 0, errors };
 }
 
-export function validateUpdatePreferences(body: any): { valid: boolean; errors: string[] } {
-  const errors: string[] = [];
+function validateUpdatePreferences(body) {
+  const errors = [];
   const validKeys = ['email', 'sms', 'push', 'inApp'];
 
   const keys = Object.keys(body);
@@ -37,3 +37,5 @@ export function validateUpdatePreferences(body: any): { valid: boolean; errors: 
 
   return { valid: errors.length === 0, errors };
 }
+
+module.exports = { validateCreateUser, validateUpdatePreferences };

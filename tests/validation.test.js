@@ -1,6 +1,6 @@
-import { validateNotificationRequest } from '../src/validators/notification.validator';
-import { validateCreateUser, validateUpdatePreferences } from '../src/validators/user.validator';
-import { Channel } from '../src/types';
+const { validateNotificationRequest } = require('../src/validators/notification.validator');
+const { validateCreateUser, validateUpdatePreferences } = require('../src/validators/user.validator');
+const { Channel } = require('../src/types');
 
 describe('Notification Validator', () => {
   test('should pass valid request', () => {

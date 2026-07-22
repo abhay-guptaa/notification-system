@@ -1,11 +1,11 @@
-import { PrismaClient } from '@prisma/client';
-import { CreateUserRequest, UpdatePreferencesRequest } from '../types';
-import { AppError } from '../middleware/error.middleware';
+const { AppError } = require('../middleware/error.middleware');
 
-export class UserService {
-  constructor(private prisma: PrismaClient) {}
+class UserService {
+  constructor(prisma) {
+    this.prisma = prisma;
+  }
 
-  async createUser(data: CreateUserRequest) {
+  async createUser(data) {
     const existing = await this.prisma.user.findUnique({ where: { email: data.email } });
     if (existing) {
       throw new AppError(409, 'User with this email already exists');
@@ -24,7 +24,7 @@ export class UserService {
     });
   }
 
-  async getUserById(id: string) {
+  async getUserById(id) {
     const user = await this.prisma.user.findUnique({
       where: { id },
       include: { preferences: true },
@@ -39,7 +39,7 @@ export class UserService {
     return this.prisma.user.findMany({ include: { preferences: true } });
   }
 
-  async updatePreferences(userId: string, data: UpdatePreferencesRequest) {
+  async updatePreferences(userId, data) {
     await this.getUserById(userId);
 
     return this.prisma.userPreference.upsert({
@@ -49,7 +49,7 @@ export class UserService {
     });
   }
 
-  async getPreferences(userId: string) {
+  async getPreferences(userId) {
     await this.getUserById(userId);
 
     const prefs = await this.prisma.userPreference.findUnique({ where: { userId } });
@@ -59,3 +59,5 @@ export class UserService {
     return prefs;
   }
 }
+
+module.exports = { UserService };

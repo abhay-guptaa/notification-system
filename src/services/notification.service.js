@@ -1,19 +1,13 @@
-import { PrismaClient } from '@prisma/client';
-import { Channel, DeliveryStatus, NotificationResult, SendNotificationRequest } from '../types';
-import { NotificationProvider } from '../providers/notification.provider';
-import { AppError } from '../middleware/error.middleware';
+const { Channel, DeliveryStatus } = require('../types');
+const { AppError } = require('../middleware/error.middleware');
 
-export class NotificationService {
-  private providers: Map<Channel, NotificationProvider>;
-
-  constructor(
-    private prisma: PrismaClient,
-    providers: NotificationProvider[],
-  ) {
+class NotificationService {
+  constructor(prisma, providers) {
+    this.prisma = prisma;
     this.providers = new Map(providers.map((p) => [p.channel, p]));
   }
 
-  async send(request: SendNotificationRequest): Promise<NotificationResult[]> {
+  async send(request) {
     const user = await this.prisma.user.findUnique({
       where: { id: request.userId },
       include: { preferences: true },
@@ -24,13 +18,13 @@ export class NotificationService {
     }
 
     const preferences = user.preferences;
-    const results: NotificationResult[] = [];
+    const results = [];
 
     for (const channel of request.channels) {
       const optedIn = this.isChannelOptedIn(preferences, channel);
 
       if (!optedIn) {
-        const result: NotificationResult = {
+        const result = {
           channel,
           status: DeliveryStatus.SKIPPED,
           error: `User has opted out of ${channel} notifications`,
@@ -42,7 +36,7 @@ export class NotificationService {
 
       const provider = this.providers.get(channel);
       if (!provider) {
-        const result: NotificationResult = {
+        const result = {
           channel,
           status: DeliveryStatus.FAILED,
           error: `No provider configured for channel: ${channel}`,
@@ -68,7 +62,7 @@ export class NotificationService {
     return results;
   }
 
-  async getHistory(userId?: string) {
+  async getHistory(userId) {
     const where = userId ? { userId } : {};
     return this.prisma.notificationLog.findMany({
       where,
@@ -76,9 +70,9 @@ export class NotificationService {
     });
   }
 
-  private isChannelOptedIn(preferences: any, channel: Channel): boolean {
+  isChannelOptedIn(preferences, channel) {
     if (!preferences) return false;
-    const mapping: Record<Channel, string> = {
+    const mapping = {
       [Channel.EMAIL]: 'email',
       [Channel.SMS]: 'sms',
       [Channel.PUSH]: 'push',
@@ -87,16 +81,11 @@ export class NotificationService {
     return preferences[mapping[channel]] === true;
   }
 
-  private async log(
-    userId: string,
-    channel: Channel,
-    title: string,
-    body: string,
-    status: DeliveryStatus,
-    error?: string,
-  ) {
+  async log(userId, channel, title, body, status, error) {
     await this.prisma.notificationLog.create({
       data: { userId, channel, title, body, status, error },
     });
   }
 }
+
+module.exports = { NotificationService };
